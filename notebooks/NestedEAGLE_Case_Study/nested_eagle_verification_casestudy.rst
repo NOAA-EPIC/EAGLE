@@ -219,7 +219,11 @@ for this same forecast time. We want to compare how the Nested-EAGLE forecast pe
 with the goal of at least being as skillful or better than the HRRR. We will have two HRRR forecast initializations,
 because the HRRR only produces 48-hr forecasts. 
 
-We begin again with the first 24 hours of this event (using the hrrr.yaml and running with ufs2arco): 
+First, the HRRR data (3 km resolution) must be regridded to the same resolution as Nested-EAGLE
+(6 km resolution). This is done by creating a target net cdf file for the HRRR data via the 
+regrid_hrrr.py script in this repository. The resultant net cdf is then called in the hrrr.yaml file.
+
+We can then start with the first 24 hours of this same event (using the hrrr.yaml and running with ufs2arco): 
 
 .. code-block:: yaml
 
