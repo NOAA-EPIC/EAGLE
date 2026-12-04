@@ -36,6 +36,9 @@ This case study also provides instructions on creating and verifying, using the 
 verification of the Nested-EAGLE forecast. To do this, the ufs2arco package is used to create a forecast using the hrrr.yaml file. The
 instructions for ufs2arco can be found `here <https://ufs2arco.readthedocs.io/en/latest/>`_.
 
+The steps below outline the high-level steps taken to create and verify these forecasts, as well as some presentation
+and interpretation of resuls. Explicit step-by-step instructions are found at the end of this manual under "Appendix".
+
 Step 2: Running Nested-EAGLE Notebook and Creating the Forecast
 ###################
 
@@ -72,7 +75,8 @@ There are two example .yaml files in this repository for two separate verificati
 verification and the other is a precipitation verification, which will be more thoroughly discussed 
 for this case study. 
 
-To verify temperature for the forecast, use wxvx_temperature.yaml as a template. Set: 
+The yaml files are configured using the case_config.yaml (followed by running update_wxvx_yamls.py which updates all wxvx yamls at once) to set up two different periods in the forecast for verification,
+the first (set "active_window" to "active_window: short_range") being: 
 
 .. code-block:: yaml
 
@@ -109,8 +113,7 @@ as forecast time increases.
 
 The ML forecast has a strong, consistent cold bias during the first 24 hours, averaging approximately −0.60 K. 
 
-Similarly, to verify precipitation for the forecast, use wxvx_precipitation.yaml as a template. The precipitation data
-is verified using the NCEP/CPC Four Kilometer Precipitation, dataset d507005 ("STAGEIV"). Data in the archive for 
+The precipitation data is verified using the NCEP/CPC Four Kilometer Precipitation, dataset d507005 ("STAGEIV"). Data in the archive for 
 April 2025 can be found `here <https://data.gdex.ucar.edu/d507005/stage4/stage4.202504.tartar>`_.
 
 The cycles and leadtimes definitions remain the same as before. Five verification plots are produced: 
@@ -158,15 +161,8 @@ temporary reduction in skill around hour 12 before recovering by hours 18-24.
 
 
 Next, we will verify a different time period in the forecast using the same wxvx_temperature.yaml and 
-wxvx_precipitation.yaml files. The cycles definition remains the same as before, however, we will now verify a 
-different point in the event where precipitation intensity is much greater.  
-
-.. code-block:: yaml
-
-   leadtimes:
-   start: '60'
-   step: '6:00:00'
-   stop: '108'
+wxvx_precipitation.yaml files. To do this, update "active_window to" "active_window: middle_range" in case_config.yaml. Save the 
+file and rerun the wvxv verification as before. 
 
 Here, the forecast is verified beginning at hour 60 (2025-04-03 at 12Z) through hour 108 (2025-04-05 at 12Z), the 
 concentration of heaviest precipitation during this event, though any start and stop time can be specified as 
@@ -219,26 +215,17 @@ for this same forecast time. We want to compare how the Nested-EAGLE forecast pe
 with the goal of at least being as skillful or better than the HRRR. We will have two HRRR forecast initializations,
 because the HRRR only produces 48-hr forecasts. 
 
-First, the HRRR data (3 km resolution) must be regridded to the same resolution as Nested-EAGLE
+First, begin with the active_window in the case_congig.yaml set to "short_range". 
+
+Next, the HRRR data (3 km resolution) must be regridded to the same resolution as Nested-EAGLE
 (6 km resolution). This is done by creating a target net cdf file for the HRRR data via the 
 regrid_hrrr.py script in this repository. The resultant net cdf is then called in the hrrr.yaml file.
 
-We can then start with the first 24 hours of this same event (using the hrrr.yaml and running with ufs2arco): 
-
-.. code-block:: yaml
-
-   t0:
-      start: 2025-04-01T00
-      end: 2025-04-01T00
-      freq: 6h
-   fhr:
-      start: 6
-      end: 24
-      step: 6
+Then set active_window in case_config.yaml to "middle_range" to create the second hrrr forecast.
 
 Due to the nature of the HRRR forecast preparation, some post-processing is required to obtain 6-hourly accumulated
 precipitation, similar to the structure of the Nested-EAGLE forecast for direct comparison. This step is explained
-in the second half of the nested_eagle_case_study.ipynb. This notebook then adjusts the dimensions of the variables 
+in the second half of the nested_eagle_case_study.ipynb, and will be run simultaneously for both hrrr forecasts. This notebook then adjusts the dimensions of the variables 
 and data structure for formatting into the wxvx format requirements. Finally, this notebook produces the 
 following visualization of the forecast:
 
@@ -255,8 +242,8 @@ HRRR forecast must be initialized again beginning 4-3-26 at 12Z given that HRRR 
 48-hr forecasts, and not the full 240-hr forecast like Nested-EAGLE. For the HRRR images in this section, 
 hours 6-48 are equivalent in time to hours 60-108 of the Nested-EAGLE forecast (4-3-26 at 12Z through 4-5-26 at 12Z).
 
-The forecast is verified similarly to Nested-EAGLE, using wxvx and the following yaml: wxvx_temperature_hrrr.yaml 
-We obtain the following results for temperature for the first 24 hours of the event: 
+The forecast is verified similarly to Nested-EAGLE, using wxvx, and the yaml files are updated for the correct 
+forecast initialization and time using case_config.yaml.
 
 .. image:: images/2t-heightAboveGround-0002-RMSE-plot_hrrr_begin.png
    :align: center
@@ -268,7 +255,7 @@ Error increases as forecast time increases in the first 24 hours.
 
 The forecast shows increasingly negative cold bias with time. 
 
-The precipitation forecast is verified similarly to Nested_EAGLE, using wxvx and the following yaml: wxvx_precipitation_hrrr.yaml 
+The precipitation forecast is verified similarly to Nested_EAGLE.
 We obtain the following results:
 
 .. image:: images/tp-surface-CSI-plot_hrrr.png
@@ -293,18 +280,7 @@ region,categorical skill metrics (CSI and HSS) suggest it struggled to accuratel
 placement of heavier rainfall beyond the first few forecast hours.
 
 Next, we examine the forecast for the part of this event with the heaviest precipitation, hours 60-108 from
-4-1-26 at 0Z, or hours 6-48 for the HRRR forecast initialized at 4-3-26 at 12Z (hrrr.yaml.):
-
-.. code-block:: yaml
-
-   t0:
-     start: 2025-04-03T12
-     end: 2025-04-03T12
-     freq: 6h
-   fhr:
-     start: 6
-     end: 48
-     step: 6
+4-1-26 at 0Z, or hours 6-48 for the HRRR forecast initialized at 4-3-26 at 12Z.
 
 Results of the temperature verification are as follows:
 
@@ -351,3 +327,28 @@ both systems continued to struggle with the most extreme precipitation amounts (
 Nested-EAGLE Forecast Notebook Citation: The Earth Prediction Innovation Center (EPIC) and the NOAA AI for Numerical Weather Prediction (AI4NWP) 
 Working Group. (2026). The nested-EAGLE (Experimental AI Global and Limited-area Ensemble forecast system) v1.1.0. 
 `Zenodo <https://doi.org/10.5281/zenodo.19672026>`_.
+
+Appendix 
+########
+
+Run steps explicitly: 
+
+Step 1: update case_config.yaml for short_range forecast. update init and lead times 
+    for desired event as needed.
+Step 2: run through nested_eagle_case_study.ipynb to create nested_eagle forecast. 
+Step 3: then run regrid_hrrr.py: python regrid_hrrr.py
+Step 4: set up hrrr.yaml: python update_hrrr_yaml.py
+Step 5: then run hrrr.yaml: ufs2arco hrrr.yaml
+Step 6: update case_config.yaml for middle_range forecast
+Step 7: repeat steps 3-5 for middle_range forecast
+Step 8: run through hrrr sections in the nested_eagle_case_study.ipynb notebook 
+Step 9: update case_config.yaml back to short_range forecast to start with
+Step 10: run: python update_wxvx_yamls.py
+Step 11: begin running yamls (in WSL): 
+    wxvx -n 1 -c wxvx_precip.yaml -t plots
+    wxvx -n 1 -c /wxvx_precip_hrrr.yaml -t plots
+    wxvx -n 1 -c wxvx_temperature.yaml -t plots
+    wxvx -n 1 -c wxvx_temperature_hrrr.yaml -t plots
+Step 12: update case_config.yaml back to medium_range forecast 
+Step 13: run: python update_wxvx_yamls.py
+Step 14: repeat step 11. workflow complete. 

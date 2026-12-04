@@ -1,0 +1,50 @@
+# config for initialization times 
+
+#the nested-eagle forecasts are 240 hrs
+nested_eagle:
+  init: "2025-04-01T00:00:00Z"
+
+  init_start: "2025-04-01T00:00:00Z"
+  init_stop: "2025-04-01T00:00:00Z"
+
+  forecast_start_lead: 0
+  forecast_stop_lead: 240
+
+#option to investigate multiple time steps in the forecast 
+verification_windows:
+  short_range:
+    lead_start: 6
+    lead_stop: 24
+    lead_step: 6
+
+  middle_range:
+    lead_start: 60
+    lead_stop: 108
+    lead_step: 6
+
+active_window: short_range
+
+#the hrrr forecasts are only 48 hrs, so line these up to verification windows for nested-eagle
+hrrr:
+
+  short_range:
+    init_start: "2025-04-01T00:00:00Z"
+    init_stop: "2025-04-01T00:00:00Z"
+
+    lead_start: 6
+    lead_stop: 24
+    lead_step: 6
+
+    grid_file: hrrr_06km.nc
+    zarr_file: hrrr.zarr
+
+  middle_range:
+    init_start: "2025-04-03T12:00:00Z"
+    init_stop: "2025-04-03T12:00:00Z"
+
+    lead_start: 6
+    lead_stop: 48
+    lead_step: 6
+
+    grid_file: hrrr_06km_middle.nc
+    zarr_file: hrrr_middle.zarr

@@ -1,38 +1,32 @@
-# This is Step 2 for HRRR Processing
 mover:
   name: datamover
   batch_size: 1
-
 directories:
-  zarr: hrrr_april.zarr
+  zarr: hrrr_middle.zarr
   cache: cache/hrrr
   logs: logs/hrrr
-
 source:
-    name: aws_hrrr_archive
-    t0:
-      start: 2025-04-01T00
-      end: 2025-04-01T00
-      freq: 6h
-    fhr:
-      start: 6
-      end: 24
-      step: 6
-    variables:
-      - lsm
-      - t2m
-      - accum_tp
-
+  name: aws_hrrr_archive
+  t0:
+    start: 2025-04-03T12
+    end: 2025-04-03T12
+    freq: 6h
+  fhr:
+    start: 6
+    end: 48
+    step: 6
+  variables:
+  - lsm
+  - t2m
+  - accum_tp
 transforms:
   horizontal_regrid:
-    target_grid_path: hrrr_06km.nc
+    target_grid_path: hrrr_06km_middle.nc
     regridder_kwargs:
       method: conservative
-      reuse_weights: True
-
+      reuse_weights: true
 target:
   name: base
-
   chunks:
     t0: 1
     fhr: 1

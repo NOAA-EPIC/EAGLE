@@ -9,11 +9,24 @@ from pathlib import Path
 store_dir = Path.cwd()
 
 # Get the parent grid
+from config import CONFIG
+
+window_name = CONFIG["active_window"]
+hrrr_window = CONFIG["hrrr"][window_name]
+
 src = sources.AWSHRRRArchive(
-    t0={"start": "2025-04-01T00", "end": "2025-04-01T00", "freq": "6h"},
-    fhr={"start": 6, "end": 24, "step": 6},
+    t0={
+        "start": hrrr_window["init_start"].replace(":00Z", ""),
+        "end": hrrr_window["init_stop"].replace(":00Z", ""),
+        "freq": "6h",
+    },
+    fhr={
+        "start": hrrr_window["lead_start"],
+        "end": hrrr_window["lead_stop"],
+        "step": hrrr_window["lead_step"],
+    },
     variables=["orog"],
-    )
+)
 uds = src.open_sample_dataset(
     dims={"t0": src.t0[0], "fhr": src.fhr[0]},
     open_static_vars=True,
@@ -33,4 +46,15 @@ bounds = uds.isel(x_b=slice(0,-1,2), y_b=slice(0,-1,2))
 bounds = bounds.drop_vars(["lat", "lon", "orog"])
 
 cds = xr.merge([centers, bounds])
-cds.to_netcdf(f"{store_dir}/hrrr_06km.nc")
+if window_name == "short_range":
+    output_file = "hrrr_06km.nc"
+elif window_name == "middle_range":
+    output_file = "hrrr_06km_middle.nc"
+else:
+    raise ValueError(f"Unknown active_window: {window_name}")
+
+cds.to_netcdf(store_dir / output_file)
+
+print(f"Created {output_file}")
+print(src.t0)
+print(src.fhr)
