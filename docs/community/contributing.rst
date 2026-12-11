@@ -9,7 +9,7 @@ Contributing
 Development
 ------------------------------------------------------------------------------
 
-Before starting development, follow the :ref:`Branch and PR Overview <BranchPR>` to clone the upstream
+Before starting development, follow the :ref:`Fork and PR Overview <ForkPR>` to fork the upstream
 :term:`EAGLE` repository, update your local ``main`` branch, and create a dedicated branch for your
 change. All development work should be committed to that branch, not directly to ``main``.
 
@@ -79,19 +79,20 @@ The resulting verbose logging, which will include stacktraces from any unhandled
 Pull Requests
 ------------------------------------------------------------------------------
 
-.. _BranchPR:
+.. _ForkPR:
 
-Branch and PR Overview
+Fork and PR Overview
 ==============================================================================
 
-Contributions to the ``EAGLE`` project should currently be made through a branch and pull request model in the upstream ``NOAA-EPIC/EAGLE`` repository. Pull request CI does not currently run for branches opened from outside forks. GitHub provides a thorough overview of pull requests in their `Contributing to a project quickstart <https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project>`_, but the process for EAGLE can be summarized as:
+Contributions to the ``EAGLE`` project should currently be made through a fork and pull request model in the upstream ``NOAA-EPIC/EAGLE`` repository. GitHub provides a thorough overview of pull requests on their `Contributing to a project <https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project>`_ page, but the process for ``EAGLE`` can be summarized as:
 
 #. Create or identify a GitHub issue to document the proposed change.
-#. Clone the `EAGLE repository <https://github.com/NOAA-EPIC/EAGLE>`_ onto your development system.
+#. Fork the `EAGLE repository <https://github.com/NOAA-EPIC/EAGLE>`_. 
+#. Clone your fork onto your development system.
 
    .. code-block:: bash
 
-      git clone https://github.com/NOAA-EPIC/EAGLE.git
+      git clone https://github.com/<owner>/EAGLE.git
       cd EAGLE
 
 #. Update your local ``main`` branch.
@@ -114,29 +115,28 @@ Contributions to the ``EAGLE`` project should currently be made through a branch
       git add <files>
       git commit -m "<commit-message>"
 
-#. Push your branch to the upstream repository.
+#. Push your branch to your upstream repository.
 
    .. code-block:: bash
 
       git push origin <branch-name>
 
-#. Open a pull request to merge your changes into the upstream repository.
+#. Open a pull request to merge your changes from your fork's branch into the upstream repository.
 #. When merging your PR, select "Squash and merge" unless there's a reason to preserve all individual commits from the feature branch.
 
 Open or review issues on the `EAGLE issues page <https://github.com/NOAA-EPIC/EAGLE/issues>`_.
 
-If you do not have permission to push a branch to ``NOAA-EPIC/EAGLE``, coordinate with a maintainer before opening a pull request so the branch can be hosted where CI will run.
 
 .. _DevTest:
 
 Development and Testing Process
 ==============================================================================
 
-#. **Branch and develop:** Work on a branch dedicated to a single change or closely related set of changes.
+#. **Fork and develop:** Work on a branch within your fork dedicated to a single change or closely related set of changes.
 #. **Build the development environment:** Use the commands in the `Development` section above to create the required environments and install development tools.
 #. **Format code/data and run code-quality checks:** Before opening a pull request, format code and data and perform code-quality checks by running ``make format && make test``.
 #. **Update documentation:** If your change affects workflow behavior, capabilities, or developer setup, update the appropriate RST files in ``docs/``.
-#. **Open the pull request:** Push your branch to GitHub and open a pull request against the upstream repository.
+#. **Open the pull request:** Push your changes to GitHub and open a pull request against the upstream repository.
 
 When your changes are ready, open a pull request through this repository's `PR page <https://github.com/NOAA-EPIC/EAGLE/pulls>`_. For general guidance on creating pull requests, see this `GitHub documentation <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request>`_.
 
@@ -150,12 +150,12 @@ GitHub will automatically populate the PR description with the repository's
 Complete the checklist, including the subcomponent PR check, before requesting
 review.
 
-.. _BranchPRCI:
+.. _ForkPRCI:
 
-CI for Branch-Based Pull Requests
+CI for Fork-Based Pull Requests
 ==============================================================================
 
-Pull requests from branches in the upstream ``NOAA-EPIC/EAGLE`` repository use
+Pull requests from forks in the upstream ``NOAA-EPIC/EAGLE`` repository use
 the repository's normal GitHub Actions checks.
 
 The Ursa end-to-end workflow is intentionally opt-in. After a maintainer has
