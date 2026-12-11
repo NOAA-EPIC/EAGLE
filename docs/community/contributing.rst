@@ -84,7 +84,7 @@ Pull Requests
 Fork and PR Overview
 ==============================================================================
 
-Contributions to the ``EAGLE`` project should currently be made through a fork and pull request model in the upstream ``NOAA-EPIC/EAGLE`` repository.GitHub provides a thorough overview of pull requests in their `Contributing to a project quickstart <https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project>`_, but the process for EAGLE can be summarized as:
+Contributions to the ``EAGLE`` project should currently be made through a fork and pull request model in the upstream ``NOAA-EPIC/EAGLE`` repository. GitHub provides a thorough overview of pull requests on their `Contributing to a project <https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project>`_ page, but the process for ``EAGLE`` can be summarized as:
 
 #. Create or identify a GitHub issue to document the proposed change.
 #. Fork the `EAGLE repository <https://github.com/NOAA-EPIC/EAGLE>`_. 
@@ -92,7 +92,7 @@ Contributions to the ``EAGLE`` project should currently be made through a fork a
 
    .. code-block:: bash
 
-      git clone https://github.com/<your-repo-here>/EAGLE.git
+      git clone https://github.com/<owner>/EAGLE.git
       cd EAGLE
 
 #. Update your local ``main`` branch.
@@ -102,7 +102,7 @@ Contributions to the ``EAGLE`` project should currently be made through a fork a
       git checkout main
       git pull origin main
 
-#. Create a branch in your fork for the change. All development should take place on a branch, not directly on ``main``.
+#. Create a branch in your clone for the change. All development should take place on a branch, not directly on ``main``.
 
    .. code-block:: bash
 
@@ -121,7 +121,7 @@ Contributions to the ``EAGLE`` project should currently be made through a fork a
 
       git push origin <branch-name>
 
-#. Open a pull request to merge your changes from your fork into the upstream repository.
+#. Open a pull request to merge your changes from your fork's branch into the upstream repository.
 #. When merging your PR, select "Squash and merge" unless there's a reason to preserve all individual commits from the feature branch.
 
 Open or review issues on the `EAGLE issues page <https://github.com/NOAA-EPIC/EAGLE/issues>`_.
