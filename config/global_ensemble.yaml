@@ -591,7 +591,7 @@ training:
       check_variables_compatibility:
         ignore_units: False
         ignore_processing_period: False
-      precision: 16-mixed
+      precision: bf16-mixed
       accum_grad_batches: 1
       num_sanity_val_steps: 6
       gradient_clip:
