@@ -173,11 +173,7 @@ training:
             start: '{{ (app.time.start + app.time.step * 8).strftime("%Y-%m-%d") }}'
             end: '{{ (app.time.start + app.time.step * 12).strftime("%Y-%m-%d") }}'
     diagnostics:
-      callbacks:
-        - _target_: anemoi.training.diagnostics.callbacks.evaluation.RolloutEval
-          rollout:
-            - ${task.validation_rollout}
-          every_n_batches: 4
+      callbacks: []
       debug:
         anomaly_detection: false
       enable_checkpointing: true
