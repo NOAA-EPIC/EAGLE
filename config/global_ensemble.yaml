@@ -283,15 +283,6 @@ training:
                 - 10u
                 - 10v
           - _target_: anemoi.training.diagnostics.callbacks.plot.BatchOutputPlot
-            tag_infix: spec
-            dataset_names: ${diagnostics.plot.datasets_to_plot}
-            sample_idx: ${diagnostics.plot.sample_idx}
-            parameters: ${diagnostics.plot.parameters}
-            every_n_batches: ${diagnostics.plot.frequency.batch}
-            plot_fn:
-              _target_: anemoi.training.diagnostics.evaluation.plotting.batch_output.spectrum_plot_fn
-              _partial_: true
-          - _target_: anemoi.training.diagnostics.callbacks.plot.BatchOutputPlot
             tag_infix: histo
             dataset_names: ${diagnostics.plot.datasets_to_plot}
             sample_idx: ${diagnostics.plot.sample_idx}
