@@ -6,13 +6,6 @@
         "anemoi": {
           "type": "object"
         },
-        "download_grids": {
-          "description": "Optional anemoi grid names (e.g. o96) to download before training is submitted.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
         "execution": {
           "$ref": "urn:uwtools:execution-serial"
         },

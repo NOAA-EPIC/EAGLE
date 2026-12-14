@@ -5,6 +5,14 @@
 
 app:
   experiment_name: global_ensemble
+  time:
+    multistep_input: 1
+
+grids_and_meshes:
+  filenames:
+    latent_mesh: '{{ val.filenames.latent_mesh }}'
+  latent_mesh_global_resolution_deg: 0.9375
+  latent_mesh_global_type: octahedral
 
 inference:
   anemoi:
@@ -49,9 +57,6 @@ prewxvx:
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
 
 training:
-  # Pre-download anemoi grids before submitting (compute nodes lack network access).
-  download_grids:
-    - o96
   remove:
     # Keys inherited from the generated anemoi defaults that are invalid for
     # the overrides below (deep-merge keeps them otherwise).
@@ -76,6 +81,8 @@ training:
           diagnostic:
             - tp
             - cp
+            - 100u
+            - 100v
           forcing:
             - cos_latitude
             - sin_latitude
@@ -316,8 +323,10 @@ training:
           attributes: ${graph.attributes.nodes}
         hidden:
           node_builder:
-            _target_: anemoi.graphs.nodes.ReducedGaussianGridNodes
-            grid: o96
+            _target_: anemoi.graphs.nodes.NPZFileNodes
+            npz_file: '{{ val.data.rundir }}/{{ val.filenames.latent_mesh }}'
+            lat_key: lat
+            lon_key: lon
           attributes: ${graph.attributes.nodes}
       edges:
         - source_name: data
@@ -344,7 +353,7 @@ training:
         edges:
           edge_length:
             _target_: anemoi.graphs.edges.attributes.EdgeLength
-            norm: unit-max
+            norm: unit-std
           edge_dirs:
             _target_: anemoi.graphs.edges.attributes.EdgeDirection
             norm: unit-std
@@ -633,11 +642,8 @@ training:
                 w: 0.001
                 z: 12
                 sp: 10
-                msl: 10
                 10u: 0.1
                 10v: 0.1
-                100u: 0.1
-                100v: 0.1
                 2d: 0.5
                 2t: 1
                 sh2: 1
@@ -706,6 +712,8 @@ ufs2arco:
       gh: z
 
 val:
+  filenames:
+    latent_mesh: latent_global_o96.npz
   levels: [50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
   variables:
     analysis:

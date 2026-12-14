@@ -31,9 +31,19 @@
           },
           "then": {
             "required": [
-              "conus_grid_resolution_km",
-              "latent_mesh_global_resolution_deg",
+              "latent_mesh_global_resolution_deg"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
               "latent_mesh_conus_coarsen_factor"
+            ]
+          },
+          "then": {
+            "required": [
+              "conus_grid_resolution_km"
             ]
           }
         }
@@ -74,9 +84,17 @@
           "type": "integer"
         },
         "latent_mesh_global_resolution_deg": {
-          "description": "The global resolution in degrees used to build the global latent mesh component.",
+          "description": "The global resolution in degrees used to build the global latent mesh component. For the octahedral type, this is the latitude spacing 90/N, e.g. 0.9375 for o96.",
           "exclusiveMinimum": 0,
           "type": "number"
+        },
+        "latent_mesh_global_type": {
+          "description": "Global latent mesh layout: 'regular' lat/lon grid (default), or 'octahedral' reduced Gaussian grid with roughly evenly spaced nodes (anemoi o-grids).",
+          "enum": [
+            "regular",
+            "octahedral"
+          ],
+          "type": "string"
         },
         "rundir": {
           "type": "string"

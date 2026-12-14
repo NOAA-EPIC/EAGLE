@@ -34,31 +34,6 @@ class Training(DriverTimeInvariant):
         config.dump(path)
 
     @task
-    def grids(self):
-        """
-        Optionally pre-download anemoi grids (e.g. o96) into the anemoi cache.
-
-        Runs where the driver is invoked (e.g. a login node with network access), so
-        training on compute nodes without network access does not need to download.
-        """
-        names = self.config.get("download_grids") or []
-        if not names:
-            yield self.taskname("anemoi grids (skipping)")
-            yield Asset(None, lambda: True)
-            yield None
-        else:
-            yield self.taskname("anemoi grids %s" % ", ".join(names))
-            path = self.rundir / "grids.done"
-            yield Asset(path, path.is_file)
-            yield None
-            from anemoi.utils.grids import grids  # type: ignore[import-untyped]
-
-            for name in names:
-                grids(name)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("\n".join(names) + "\n")
-
-    @task
     def runscript(self):
         """
         Script to run the training executable after removing any specified config keys.
@@ -80,7 +55,6 @@ class Training(DriverTimeInvariant):
         yield self.taskname("provisioned run directory")
         yield [
             self.anemoi_config(),
-            self.grids(),
             self.runscript(),
         ]
 

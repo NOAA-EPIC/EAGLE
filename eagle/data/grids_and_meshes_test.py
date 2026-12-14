@@ -106,7 +106,11 @@ def test_latent_mesh(driverobj):
     assert not path.exists()
     coords = {"lat": np.array([3.0, 4.0]), "lon": np.array([1.0, 2.0])}
     with (
-        patch.object(grids_and_meshes, "_global_latent_grid"),
+        patch.object(
+            grids_and_meshes,
+            "_global_latent_points",
+            return_value=(np.array([0.0]), np.array([0.0])),
+        ),
         patch.object(grids_and_meshes, "_conus_data_grid"),
         patch.object(grids_and_meshes, "_conus_latent_grid"),
         patch.object(
@@ -147,7 +151,8 @@ def test_provisioned_rundir(driverobj, readytask, remove):
 
 
 def test__combine_global_and_conus_meshes():
-    gmesh = xr.Dataset({"lat": ("lat", [0.0, 1.0]), "lon": ("lon", [0.0, 1.0])})
+    glon = np.array([0.0, 1.0, 0.0, 1.0])
+    glat = np.array([0.0, 0.0, 1.0, 1.0])
     cmesh = xr.Dataset({"lat": (["y", "x"], [[20.0]]), "lon": (["y", "x"], [[10.0]])})
     mask = np.array([True, True, False, False])
     order = np.array([2, 0, 1])
@@ -155,7 +160,7 @@ def test__combine_global_and_conus_meshes():
         patch.object(grids_and_meshes, "cutout_mask", return_value=mask),
         patch.object(grids_and_meshes, "get_coordinates_ordering", return_value=order),
     ):
-        result = grids_and_meshes._combine_global_and_conus_meshes(gmesh, cmesh)
+        result = grids_and_meshes._combine_global_and_conus_meshes(glon, glat, cmesh)
     np.testing.assert_array_equal(result["lat"], [20.0, 0.0, 0.0])
     np.testing.assert_array_equal(result["lon"], [10.0, 0.0, 1.0])
 
@@ -413,3 +418,34 @@ def test_grids_and_meshes__latent_mesh_settings_conditional_required(
     assert ok(with_del(config_without_latent_mesh, "conus_grid_resolution_km"))
     assert ok(with_del(config_without_latent_mesh, "latent_mesh_global_resolution_deg"))
     assert ok(with_del(config_without_latent_mesh, "latent_mesh_conus_coarsen_factor"))
+
+
+def test_latent_mesh__global_only(driverobj):
+    path = driverobj.rundir / driverobj.config["filenames"]["latent_mesh"]
+    del driverobj._config["latent_mesh_conus_coarsen_factor"]
+    with patch.object(grids_and_meshes, "_conus_data_grid") as conus:
+        assert driverobj.latent_mesh().ready
+    conus.assert_not_called()
+    mesh = np.load(path)
+    assert mesh["lat"].shape == mesh["lon"].shape
+
+
+def test__global_latent_points__regular():
+    lon, lat = grids_and_meshes._global_latent_points(2.0)
+    assert lon.shape == lat.shape == (90 * 180,)
+
+
+def test__global_latent_points__octahedral():
+    lon, lat = grids_and_meshes._global_latent_points(0.9375, "octahedral")
+    assert lon.shape == lat.shape == (40320,)  # o96
+    assert np.all(lat[:-1] >= lat[1:])  # north -> south
+    assert 89 < lat.max() < 90 and -90 < lat.min() < -89
+    assert lon.min() == 0 and lon.max() < 360
+    np.testing.assert_allclose(np.unique(lat), -np.unique(lat)[::-1])
+
+
+def test_grids_and_meshes__latent_mesh_global_type(config, logged, validator, with_set):
+    ok = validator("data", "grids_and_meshes.jsonschema")
+    for value in ["regular", "octahedral"]:
+        assert ok(with_set(config, value, "latent_mesh_global_type"))
+    assert not ok(with_set(config, "foo", "latent_mesh_global_type"))
