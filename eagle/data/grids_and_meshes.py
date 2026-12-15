@@ -277,7 +277,7 @@ def _octahedral_grid(n: int) -> tuple[np.ndarray, np.ndarray]:
     counts = [4 * i + 16 for i in range(1, n + 1)]
     counts = counts + counts[::-1]
     lon = np.concatenate([np.arange(c) * 360.0 / c for c in counts])
-    lat = np.concatenate([np.full(c, la) for la, c in zip(lats, counts)])
+    lat = np.concatenate([np.full(c, la) for la, c in zip(lats, counts, strict=True)])
     return lon, lat
 
 

@@ -408,8 +408,8 @@ def test_grids_and_meshes__latent_mesh_settings_conditional_required(
     assert logged("'conus_grid_resolution_km' is a required property")
     assert not ok(with_del(config, "latent_mesh_global_resolution_deg"))
     assert logged("'latent_mesh_global_resolution_deg' is a required property")
-    assert not ok(with_del(config, "latent_mesh_conus_coarsen_factor"))
-    assert logged("'latent_mesh_conus_coarsen_factor' is a required property")
+    # The CONUS coarsen factor is optional; without it, the latent mesh is global-only.
+    assert ok(with_del(config, "latent_mesh_conus_coarsen_factor"))
     # If latent mesh is not requested, CONUS/latent settings may be omitted.
     filenames_without_latent_mesh = with_del(config["filenames"], "latent_mesh")
     config_without_latent_mesh = with_set(
@@ -439,13 +439,26 @@ def test__global_latent_points__octahedral():
     lon, lat = grids_and_meshes._global_latent_points(0.9375, "octahedral")
     assert lon.shape == lat.shape == (40320,)  # o96
     assert np.all(lat[:-1] >= lat[1:])  # north -> south
-    assert 89 < lat.max() < 90 and -90 < lat.min() < -89
-    assert lon.min() == 0 and lon.max() < 360
+    assert 89 < lat.max() < 90
+    assert -90 < lat.min() < -89
+    assert lon.min() == 0
+    assert lon.max() < 360
     np.testing.assert_allclose(np.unique(lat), -np.unique(lat)[::-1])
 
 
-def test_grids_and_meshes__latent_mesh_global_type(config, logged, validator, with_set):
-    ok = validator("data", "grids_and_meshes.jsonschema")
-    for value in ["regular", "octahedral"]:
-        assert ok(with_set(config, value, "latent_mesh_global_type"))
-    assert not ok(with_set(config, "foo", "latent_mesh_global_type"))
+def test_grids_and_meshes__latent_mesh_global_type(logged, tmp_path, validator):
+    ok = validator(
+        __file__,
+        "grids_and_meshes",
+        tmp_path,
+        "properties",
+        "grids_and_meshes",
+        "properties",
+        "latent_mesh_global_type",
+    )
+    # Basic correctness:
+    assert ok("regular")
+    assert ok("octahedral")
+    # Invalid values:
+    assert not ok("foo")
+    assert logged("is not one of")
