@@ -11,7 +11,9 @@ app:
 grids_and_meshes:
   filenames:
     latent_mesh: '{{ val.filenames.latent_mesh }}'
-  latent_mesh_global_resolution_deg: 0.9375
+  # o48 octahedral reduced Gaussian grid (10,944 nodes) for the 1-degree data grid (64,800
+  # points). o96 (0.9375) is the usual choice for 0.25-degree data. Resolution is 90/N degrees.
+  latent_mesh_global_resolution_deg: 1.875
   latent_mesh_global_type: octahedral
 
 inference:
@@ -57,6 +59,10 @@ prewxvx:
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
 
 training:
+  execution:
+    batchargs:
+      # Startup (config, graph, dataset stats, compile) alone takes ~12 min.
+      walltime: '30:00'
   remove:
     # Keys inherited from the generated anemoi defaults that are invalid for
     # the overrides below (deep-merge keeps them otherwise).
@@ -714,7 +720,7 @@ ufs2arco:
 
 val:
   filenames:
-    latent_mesh: latent_global_o96.npz
+    latent_mesh: latent_global_o48.npz
   levels: [50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
   variables:
     analysis:
