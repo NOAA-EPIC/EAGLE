@@ -415,6 +415,10 @@ def test_grids_and_meshes__latent_mesh_settings_conditional_required(
     config_without_latent_mesh = with_set(
         config, filenames_without_latent_mesh, "filenames"
     )
+    # conus_grid_resolution_km is only required alongside the CONUS coarsen factor.
+    config_without_latent_mesh = with_del(
+        config_without_latent_mesh, "latent_mesh_conus_coarsen_factor"
+    )
     assert ok(with_del(config_without_latent_mesh, "conus_grid_resolution_km"))
     assert ok(with_del(config_without_latent_mesh, "latent_mesh_global_resolution_deg"))
     assert ok(with_del(config_without_latent_mesh, "latent_mesh_conus_coarsen_factor"))
