@@ -61,6 +61,7 @@ training:
     # Keys inherited from the generated anemoi defaults that are invalid for
     # the overrides below (deep-merge keeps them otherwise).
     - graph.attributes.nodes.area_weight.fill_value
+    - graph.nodes.hidden.node_builder.grid
   anemoi:
     defaults:
       - data: zarr
