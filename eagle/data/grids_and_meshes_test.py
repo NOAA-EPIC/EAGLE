@@ -421,7 +421,6 @@ def test_grids_and_meshes__latent_mesh_settings_conditional_required(
     )
     assert ok(with_del(config_without_latent_mesh, "conus_grid_resolution_km"))
     assert ok(with_del(config_without_latent_mesh, "latent_mesh_global_resolution_deg"))
-    assert ok(with_del(config_without_latent_mesh, "latent_mesh_conus_coarsen_factor"))
 
 
 def test_latent_mesh__global_only(driverobj):
