@@ -71,7 +71,7 @@
           "type": "object"
         },
         "global_grid_resolution_deg": {
-          "description": "The global global target grid resolution in degrees. Supported values are native 0.25 or regridded 1.0.",
+          "description": "The global target grid resolution in degrees. Supported values are native 0.25 or regridded 1.0.",
           "enum": [
             0.25,
             1.0
