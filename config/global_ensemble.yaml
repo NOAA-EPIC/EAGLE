@@ -50,6 +50,7 @@ prewxvx:
         <<: *prewxvx-common
         output_path: '{{ val.vx.rundir }}/postprocessed_files/{{ prewxvx.global.prewxvx.name }}'
         model_type: global
+        n_members: 2
         anemoi_reference_dataset_kwargs:
           <<: *dataset-kwargs
         forecast_regrid_kwargs:
@@ -57,7 +58,6 @@ prewxvx:
             method: conservative_normed
           target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.global_target_grid }}'
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
-
 training:
   execution:
     batchargs:
@@ -750,8 +750,15 @@ vx:
   common:
     wxvx:
       variables:
+        t2m:
+          name: 2t
         gh:
           name: z
+        sp: !remove
+        10u:
+          name: 10u
+        10v:
+          name: 10v
   grid2grid:
     global:
       wxvx:
