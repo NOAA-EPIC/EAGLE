@@ -124,7 +124,7 @@ zarrs:
       mpiargs:
         - -n 2
       mpicmd: mpiexec
-  gfs:
+  global:
     zarr:
       execution:
         batchargs: !dict '{walltime: "00:10:00"}'

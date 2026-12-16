@@ -14,7 +14,7 @@ def config(tmp_path):
     return {
         "grids_and_meshes": {
             "filenames": {
-                "gfs_target_grid": "%s/global_one_degree.nc" % tmp_path,
+                "global_target_grid": "%s/global_one_degree.nc" % tmp_path,
                 "hrrr_target_grid": "%s/hrrr_15km.nc" % tmp_path,
                 "latent_mesh": "%s/latentx2.spongex1.combined.sorted.npz" % tmp_path,
             },
@@ -47,8 +47,8 @@ def driverobj(config):
 
 
 @fixture
-def gfs_target_grid(driverobj):
-    return driverobj.rundir / driverobj.config["filenames"]["gfs_target_grid"]
+def global_target_grid(driverobj):
+    return driverobj.rundir / driverobj.config["filenames"]["global_target_grid"]
 
 
 @fixture
@@ -83,22 +83,22 @@ def test_driver_name():
     assert GridsAndMeshes.driver_name() == "grids_and_meshes"
 
 
-def test_global_data_grid(driverobj, gfs_target_grid):
-    assert not gfs_target_grid.exists()
+def test_global_data_grid(driverobj, global_target_grid):
+    assert not global_target_grid.exists()
     assert driverobj.global_data_grid().ready
-    assert gfs_target_grid.is_file()
+    assert global_target_grid.is_file()
 
 
-def test_global_data_grid__bad_filenames(driverobj, gfs_target_grid):
+def test_global_data_grid__bad_filenames(driverobj, global_target_grid):
     driverobj._config["filenames"] = {}
     assert driverobj.global_data_grid().ready
-    assert not gfs_target_grid.exists()
+    assert not global_target_grid.exists()
 
 
-def test_global_data_grid__bad_res(driverobj, gfs_target_grid):
+def test_global_data_grid__bad_res(driverobj, global_target_grid):
     driverobj._config["global_grid_resolution_deg"] = 0.25
     assert driverobj.global_data_grid().ready
-    assert not gfs_target_grid.exists()
+    assert not global_target_grid.exists()
 
 
 def test_latent_mesh(driverobj):
@@ -106,7 +106,11 @@ def test_latent_mesh(driverobj):
     assert not path.exists()
     coords = {"lat": np.array([3.0, 4.0]), "lon": np.array([1.0, 2.0])}
     with (
-        patch.object(grids_and_meshes, "_global_latent_grid"),
+        patch.object(
+            grids_and_meshes,
+            "_global_latent_points",
+            return_value=(np.array([0.0]), np.array([0.0])),
+        ),
         patch.object(grids_and_meshes, "_conus_data_grid"),
         patch.object(grids_and_meshes, "_conus_latent_grid"),
         patch.object(
@@ -129,9 +133,9 @@ def test_latent_mesh__bad_filenames(driverobj):
     [
         [],
         ["hrrr_target_grid"],
-        ["gfs_target_grid"],
+        ["global_target_grid"],
         ["latent_mesh"],
-        ["hrrr_target_grid", "gfs_target_grid", "latent_mesh"],
+        ["hrrr_target_grid", "global_target_grid", "latent_mesh"],
     ],
 )
 def test_provisioned_rundir(driverobj, readytask, remove):
@@ -147,7 +151,8 @@ def test_provisioned_rundir(driverobj, readytask, remove):
 
 
 def test__combine_global_and_conus_meshes():
-    gmesh = xr.Dataset({"lat": ("lat", [0.0, 1.0]), "lon": ("lon", [0.0, 1.0])})
+    glon = np.array([0.0, 1.0, 0.0, 1.0])
+    glat = np.array([0.0, 0.0, 1.0, 1.0])
     cmesh = xr.Dataset({"lat": (["y", "x"], [[20.0]]), "lon": (["y", "x"], [[10.0]])})
     mask = np.array([True, True, False, False])
     order = np.array([2, 0, 1])
@@ -155,7 +160,7 @@ def test__combine_global_and_conus_meshes():
         patch.object(grids_and_meshes, "cutout_mask", return_value=mask),
         patch.object(grids_and_meshes, "get_coordinates_ordering", return_value=order),
     ):
-        result = grids_and_meshes._combine_global_and_conus_meshes(gmesh, cmesh)
+        result = grids_and_meshes._combine_global_and_conus_meshes(glon, glat, cmesh)
     np.testing.assert_array_equal(result["lat"], [20.0, 0.0, 0.0])
     np.testing.assert_array_equal(result["lon"], [10.0, 0.0, 1.0])
 
@@ -358,10 +363,10 @@ def test_grids_and_meshes__filenames(
     # Additional keys are not allowed:
     assert not ok(with_set(config, "foo", "bar"))
     # Optional keys:
-    for key in ["gfs_target_grid", "hrrr_target_grid", "latent_mesh"]:
+    for key in ["global_target_grid", "hrrr_target_grid", "latent_mesh"]:
         assert ok(with_del(config, key))
     # Some keys have string values:
-    for key in ["gfs_target_grid", "hrrr_target_grid", "latent_mesh"]:
+    for key in ["global_target_grid", "hrrr_target_grid", "latent_mesh"]:
         assert not ok(with_set(config, None, key))
         assert logged("is not of type 'string'")
 
@@ -403,13 +408,60 @@ def test_grids_and_meshes__latent_mesh_settings_conditional_required(
     assert logged("'conus_grid_resolution_km' is a required property")
     assert not ok(with_del(config, "latent_mesh_global_resolution_deg"))
     assert logged("'latent_mesh_global_resolution_deg' is a required property")
-    assert not ok(with_del(config, "latent_mesh_conus_coarsen_factor"))
-    assert logged("'latent_mesh_conus_coarsen_factor' is a required property")
+    # The CONUS coarsen factor is optional; without it, the latent mesh is global-only.
+    assert ok(with_del(config, "latent_mesh_conus_coarsen_factor"))
     # If latent mesh is not requested, CONUS/latent settings may be omitted.
     filenames_without_latent_mesh = with_del(config["filenames"], "latent_mesh")
     config_without_latent_mesh = with_set(
         config, filenames_without_latent_mesh, "filenames"
     )
+    # conus_grid_resolution_km is only required alongside the CONUS coarsen factor.
+    config_without_latent_mesh = with_del(
+        config_without_latent_mesh, "latent_mesh_conus_coarsen_factor"
+    )
     assert ok(with_del(config_without_latent_mesh, "conus_grid_resolution_km"))
     assert ok(with_del(config_without_latent_mesh, "latent_mesh_global_resolution_deg"))
-    assert ok(with_del(config_without_latent_mesh, "latent_mesh_conus_coarsen_factor"))
+
+
+def test_latent_mesh__global_only(driverobj):
+    path = driverobj.rundir / driverobj.config["filenames"]["latent_mesh"]
+    del driverobj._config["latent_mesh_conus_coarsen_factor"]
+    with patch.object(grids_and_meshes, "_conus_data_grid") as conus:
+        assert driverobj.latent_mesh().ready
+    conus.assert_not_called()
+    mesh = np.load(path)
+    assert mesh["lat"].shape == mesh["lon"].shape
+
+
+def test__global_latent_points__regular():
+    lon, lat = grids_and_meshes._global_latent_points(2.0)
+    assert lon.shape == lat.shape == (90 * 180,)
+
+
+def test__global_latent_points__octahedral():
+    lon, lat = grids_and_meshes._global_latent_points(0.9375, "octahedral")
+    assert lon.shape == lat.shape == (40320,)  # o96
+    assert np.all(lat[:-1] >= lat[1:])  # north -> south
+    assert 89 < lat.max() < 90
+    assert -90 < lat.min() < -89
+    assert lon.min() == 0
+    assert lon.max() < 360
+    np.testing.assert_allclose(np.unique(lat), -np.unique(lat)[::-1])
+
+
+def test_grids_and_meshes__latent_mesh_global_type(logged, tmp_path, validator):
+    ok = validator(
+        __file__,
+        "grids_and_meshes",
+        tmp_path,
+        "properties",
+        "grids_and_meshes",
+        "properties",
+        "latent_mesh_global_type",
+    )
+    # Basic correctness:
+    assert ok("regular")
+    assert ok("octahedral")
+    # Invalid values:
+    assert not ok("foo")
+    assert logged("is not one of")

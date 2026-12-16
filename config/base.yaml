@@ -20,7 +20,7 @@ app:
     stop: !datetime 2022-02-05T12
 grids_and_meshes:
   filenames:
-    gfs_target_grid: '{{ val.filenames.gfs_target_grid }}'
+    global_target_grid: '{{ val.filenames.global_target_grid }}'
   rundir: '{{ val.data.rundir }}'
   global_grid_resolution_deg: 1.0
 inference:
@@ -132,7 +132,7 @@ val:
   data:
     rundir: '{{ app.rundir }}/data'
   filenames:
-    gfs_target_grid: global_one_degree.nc
+    global_target_grid: global_one_degree.nc
   inference:
     envcmds:
       - source {{ val.conda }}/etc/profile.d/conda.sh
@@ -388,7 +388,7 @@ zarrs:
       envcmds: !list '{{ val.zarrs.envcmds }}'
       mpiargs: []
       mpicmd: '{{ "srun" if app.platform.scheduler == "slurm" else "mpiexec" }}'
-  gfs:
+  global:
     zarr:
       execution:
         batchargs: !dict '{{ zarrs.common.execution.batchargs }}'
@@ -408,5 +408,5 @@ zarrs:
         transforms:
           horizontal_regrid:
             regridder_kwargs: !dict '{{ dict(ufs2arco.regridder, filename="conservative_weights_gfs.nc") }}'
-            target_grid_path: '{{ val.data.rundir}}/{{ val.filenames.gfs_target_grid }}'
+            target_grid_path: '{{ val.data.rundir}}/{{ val.filenames.global_target_grid }}'
     platform: !dict '{{ app.platform }}'

@@ -54,12 +54,12 @@ class GridsAndMeshes(AssetsTimeInvariant):
         The global grid, provisioned to the rundir.
         """
         res = self.config["global_grid_resolution_deg"]
-        if res == 0.25 or "gfs_target_grid" not in self.config["filenames"]:
+        if res == 0.25 or "global_target_grid" not in self.config["filenames"]:
             yield self.taskname("global data grid (skipping)")
             yield Asset(None, lambda: True)
             yield None
         else:
-            path = self.rundir / self.config["filenames"]["gfs_target_grid"]
+            path = self.rundir / self.config["filenames"]["global_target_grid"]
             yield self.taskname(f"global data grid {path}")
             yield Asset(path, path.is_file)
             yield None
@@ -84,15 +84,19 @@ class GridsAndMeshes(AssetsTimeInvariant):
             yield Asset(path, path.is_file)
             yield None
             path.parent.mkdir(parents=True, exist_ok=True)
-            res = self.config["conus_grid_resolution_km"]
-            gmesh = _global_latent_grid(
-                self.config["latent_mesh_global_resolution_deg"]
+            glon, glat = _global_latent_points(
+                self.config["latent_mesh_global_resolution_deg"],
+                self.config.get("latent_mesh_global_type", "regular"),
             )
-            cmesh = _conus_latent_grid(
-                _conus_data_grid(self.rundir, self._conus_data_grid_logfile, res),
-                coarsen=self.config["latent_mesh_conus_coarsen_factor"],
-            )
-            coords = _combine_global_and_conus_meshes(gmesh, cmesh)
+            if "latent_mesh_conus_coarsen_factor" in self.config:
+                res = self.config["conus_grid_resolution_km"]
+                cmesh = _conus_latent_grid(
+                    _conus_data_grid(self.rundir, self._conus_data_grid_logfile, res),
+                    coarsen=self.config["latent_mesh_conus_coarsen_factor"],
+                )
+                coords = _combine_global_and_conus_meshes(glon, glat, cmesh)
+            else:
+                coords = _global_only_mesh(glon, glat)
             np.savez(path, lon=coords["lon"], lat=coords["lat"])
 
     @collection
@@ -104,7 +108,7 @@ class GridsAndMeshes(AssetsTimeInvariant):
         tasks = []
         if "hrrr_target_grid" in self.config["filenames"]:
             tasks.append(self.conus_data_grid())
-        if "gfs_target_grid" in self.config["filenames"]:
+        if "global_target_grid" in self.config["filenames"]:
             tasks.append(self.global_data_grid())
         if "latent_mesh" in self.config["filenames"]:
             tasks.append(self.latent_mesh())
@@ -131,25 +135,30 @@ class GridsAndMeshes(AssetsTimeInvariant):
 
 
 def _combine_global_and_conus_meshes(
-    gmesh: Dataset, cmesh: Dataset
+    glon: np.ndarray, glat: np.ndarray, cmesh: Dataset
 ) -> dict[str, np.ndarray]:
-    glon, glat = np.meshgrid(gmesh["lon"], gmesh["lat"])
     mask = cutout_mask(
         lats=cmesh["lat"].values.flatten(),
         lons=cmesh["lon"].values.flatten(),
-        global_lats=glat.flatten(),
-        global_lons=glon.flatten(),
+        global_lats=glat,
+        global_lons=glon,
         min_distance_km=0,
     )
     # Combine.
-    lon = np.concatenate([glon.flatten()[mask], cmesh["lon"].values.flatten()])
-    lat = np.concatenate([glat.flatten()[mask], cmesh["lat"].values.flatten()])
+    lon = np.concatenate([glon[mask], cmesh["lon"].values.flatten()])
+    lat = np.concatenate([glat[mask], cmesh["lat"].values.flatten()])
     # Sort, following exactly what anemoi-graphs does for the data.
     coords = np.stack([lon, lat], axis=-1)
     order = get_coordinates_ordering(coords)
     lon = coords[order, 0]
     lat = coords[order, 1]
     return {"lon": lon, "lat": lat}
+
+
+def _global_only_mesh(glon: np.ndarray, glat: np.ndarray) -> dict[str, np.ndarray]:
+    coords = np.stack([glon, glat], axis=-1)
+    order = get_coordinates_ordering(coords)
+    return {"lon": coords[order, 0], "lat": coords[order, 1]}
 
 
 @cache
@@ -236,6 +245,40 @@ def _global_latent_grid(resolution_deg: float) -> Dataset:
         resolution_deg, resolution_deg, cf=True, lon1=360
     )
     return mesh.drop_vars("latitude_longitude")
+
+
+def _global_latent_points(
+    resolution_deg: float, grid_type: str = "regular"
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Flat (lon, lat) arrays for the global latent mesh.
+
+    - regular: a regular lat/lon grid with the given spacing.
+    - octahedral: an octahedral reduced Gaussian grid O<N>, the anemoi "o" grids, with
+      N = round(90 / resolution_deg), e.g. 0.9375 deg -> o96. Nodes are spread roughly
+      evenly over the sphere instead of converging at the poles.
+    """
+    if grid_type == "octahedral":
+        return _octahedral_grid(round(90 / resolution_deg))
+    gmesh = _global_latent_grid(resolution_deg)
+    glon, glat = np.meshgrid(gmesh["lon"], gmesh["lat"])
+    return glon.flatten(), glat.flatten()
+
+
+def _octahedral_grid(n: int) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Coordinates of the octahedral reduced Gaussian grid O<n>.
+
+    2n Gaussian latitudes (roots of the Legendre polynomial of degree 2n); counting
+    from either pole, row i (1-based) has 4i + 16 equally spaced longitudes from 0.
+    """
+    nodes, _ = np.polynomial.legendre.leggauss(2 * n)
+    lats = np.degrees(np.arcsin(nodes))[::-1]  # north -> south
+    counts = [4 * i + 16 for i in range(1, n + 1)]
+    counts = counts + counts[::-1]
+    lon = np.concatenate([np.arange(c) * 360.0 / c for c in counts])
+    lat = np.concatenate([np.full(c, la) for la, c in zip(lats, counts, strict=True)])
+    return lon, lat
 
 
 @contextmanager

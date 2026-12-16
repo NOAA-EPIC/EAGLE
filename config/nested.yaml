@@ -48,7 +48,7 @@ prewxvx:
         forecast_regrid_kwargs:
           regridder_kwargs:
             method: 'conservative_normed'
-          target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.gfs_target_grid }}'
+          target_grid_path: '{{ val.data.rundir }}/{{ val.filenames.global_target_grid }}'
       rundir: '{{ val.vx.rundir }}/prewxvx/{{ prewxvx.global.prewxvx.name }}'
   lam:
     prewxvx: &prewxvx-lam

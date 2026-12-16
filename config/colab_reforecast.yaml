@@ -95,7 +95,7 @@ zarrs:
         - set -ex
       mpiargs: []
       mpicmd: ""
-  gfs:
+  global:
     zarr:
       execution:
         batchargs: !dict '{walltime: "00:10:00"}'
@@ -109,4 +109,4 @@ zarrs:
         source: !dict '{{ dict(ufs2arco.source, name="gfs_archive", slices=ufs2arco.slices) }}'
         transforms:
           horizontal_regrid:
-            target_grid_path: '{{ grids_and_meshes.rundir}}/{{ val.filenames.gfs_target_grid }}'
+            target_grid_path: '{{ grids_and_meshes.rundir}}/{{ val.filenames.global_target_grid }}'
