@@ -750,14 +750,26 @@ vx:
   common:
     wxvx:
       variables:
-        t2m:
-          name: 2t
-        gh:
-          name: z
+        t2m: !remove
+        gh: !remove
+        u10: !remove
+        v10: !remove
         sp: !remove
+        2t:
+          level_type: heightAboveGround
+          levels: [2]
+          name: 2t
+        z:
+          level_type: isobaricInhPa
+          levels: [500]
+          name: z
         10u:
+          level_type: heightAboveGround
+          levels: [10]
           name: 10u
         10v:
+          level_type: heightAboveGround
+          levels: [10]
           name: 10v
   grid2grid:
     global:
