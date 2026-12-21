@@ -50,7 +50,7 @@ config:
 data:
 	$(call activate,data)
 	@$(make) grids-and-meshes
-	@for x in gfs hrrr; do if [[ -n "$$(uw config realize -i $(config) --key-path zarrs.$$x 2>/dev/null)" ]]; then $(make) zarr source=$$x; fi; done
+	@for x in global hrrr; do if [[ -n "$$(uw config realize -i $(config) --key-path zarrs.$$x 2>/dev/null)" ]]; then $(make) zarr source=$$x; fi; done
 
 # For the [dev]env targets, run 'make env only=x,y' to build only environments
 # x and y (and base, which is always included).

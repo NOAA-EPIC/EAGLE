@@ -65,11 +65,11 @@ zarrs:
     execution:
       batchargs:
         cores: 1
-  gfs:
+  global:
     zarr:
       ufs2arco:
         multisource: !remove
         source: !dict '{{ dict(ufs2arco.source, name="gfs_archive", slices=ufs2arco.slices) }}'
         transforms:
           horizontal_regrid:
-            target_grid_path: '{{ grids_and_meshes.rundir}}/{{ val.filenames.gfs_target_grid }}'
+            target_grid_path: '{{ grids_and_meshes.rundir}}/{{ val.filenames.global_target_grid }}'
