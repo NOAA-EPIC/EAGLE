@@ -3,9 +3,9 @@ truth:
   type: grid
   url: stage4.202504/extracted/st4_conus.{{ yyyymmdd }}{{ hh }}.01h.grb2
 cycles:
-  start: '2025-04-01T00:00:00'
+  start: '2025-04-03T12:00:00'
   step: 0
-  stop: '2025-04-01T00:00:00'
+  stop: '2025-04-03T12:00:00'
 forecast:
   coords:
     latitude: latitude
@@ -15,7 +15,7 @@ forecast:
       inittime: forecast_reference_time
       validtime: time
   name: casestudy_hrrr_results
-  path: hrrr.zarr
+  path: hrrr_middle_test.zarr
   projection:
     a: 6371229
     b: 6371229
@@ -27,17 +27,17 @@ forecast:
 leadtimes:
   start: '6'
   step: '6:00:00'
-  stop: '24'
+  stop: '48'
 meta:
-  workdir: wxvx_output_stageiv_hrrr
-  grids: wxvx_output_stageiv_hrrr/grids
+  workdir: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle_test
+  grids: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle_test/grids
   post_files: .
 paths:
   grids:
-    forecast: wxvx_output_stageiv_hrrr/grids/forecast
-    truth: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle/grids/truth
-  obs: wxvx_output_stageiv_hrrr/obs
-  run: wxvx_output_stageiv_hrrr/run
+    forecast: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle_test/grids/forecast
+    truth: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle_test/grids/truth
+  obs: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle_test/obs
+  run: /mnt/c/Users/639498/Desktop/NOAA/scripts/NestedEAGLE_Case_Study/wxvx_output_stageiv_hrrr_middle_test/run
 regrid:
   method: BILIN
   to: G104

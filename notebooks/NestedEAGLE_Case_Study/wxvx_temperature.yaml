@@ -26,9 +26,9 @@ forecast:
     lon_0: 262.5
     proj: lcc
 leadtimes:
-  start: '6'
+  start: '60'
   step: '6:00:00'
-  stop: '24'
+  stop: '108'
 meta:
   workdir: wxvx_output_prepbufr
   grids: wxvx_output_prepbufr/grids

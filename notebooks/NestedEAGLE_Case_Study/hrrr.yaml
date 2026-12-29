@@ -20,13 +20,16 @@ source:
   - t2m
   - accum_tp
 transforms:
+  accum_tp_to_6h: {}
+
   horizontal_regrid:
     target_grid_path: hrrr_06km_middle.nc
     regridder_kwargs:
       method: conservative
       reuse_weights: true
+
 target:
-  name: base
+  name: vx
   chunks:
     t0: 1
     fhr: 1

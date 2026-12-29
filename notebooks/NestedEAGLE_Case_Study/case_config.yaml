@@ -22,7 +22,7 @@ verification_windows:
     lead_stop: 108
     lead_step: 6
 
-active_window: short_range
+active_window: middle_range
 
 #the hrrr forecasts are only 48 hrs, so line these up to verification windows for nested-eagle
 hrrr:

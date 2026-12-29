@@ -53,7 +53,7 @@ for filename, settings in hrrr_configs.items():
 
     if window_name == "short_range":
         workdir = settings["workdir_base"]
-    elif window_name == "medium_range":
+    elif window_name == "middle_range":
         workdir = f'{settings["workdir_base"]}_middle'
     else:
         raise ValueError(f"Unknown active_window: {window_name}")
