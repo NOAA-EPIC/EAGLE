@@ -4,6 +4,8 @@ channels:
   - oar-gsl
   - ufs-community
 dependencies:
+  # ecCodes currently requires the Jasper 7 ABI; Jasper 4.3 provides ABI 8.
+  - jasper >=4.2.9,<4.3
   - numpy 2.2.*
   - pip
   - python 3.13
